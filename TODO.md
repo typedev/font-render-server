@@ -16,8 +16,6 @@ Open:
   the service; delete it once the bot no longer looks there for NSSM
   (font-render-bot's installer falls back to `..\wintt-server-render\tools\`).
 - **font-render-bot docs** still link to `typedev/wintt-server-render` (its own repo/agent).
-- **Firefox** is not installed on lurkbox since the reinstall (`font-render --install-browser
-  firefox` or web admin → Maintenance, if needed).
 - Checkout mode keeps the git-based `/update` / `/rollback` (fine for development); drop it
   if nobody runs a checkout service any more.
 

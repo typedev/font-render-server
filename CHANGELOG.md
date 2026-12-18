@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+
+Chromium and `/glyphs` renders are byte-identical to 1.2.0.
+
+- **Removed: WebKit** (incompatible for clients that used it). `browser=webkit` answers `400`,
+  it is gone from `/info`, the web admin and the client's `--browser` / `--install-browser`;
+  `font-render-batch` renders with Chromium and Firefox by default. No browser on Windows
+  renders like Playwright's WebKit port, and it draws every location of a variable font with the
+  default outlines. An installed WebKit stays in `APP\browsers` (`webkit-*`) and can be deleted.
+- `font-render FONTS... --instances SEL`: one PNG per instance of variable fonts, several fonts
+  as the rows of each picture. `SEL`: `all`, numbers, names or locations
+  (`1-6;Condensed Bold;wdth=85,wght=350`); `--list-instances` prints them. Needs fontTools:
+  `font-render-client[vf]`. See client/README.md#variable-fonts.
+- The client waits and retries when the server is busy (`429`).
+- Documented: a variable font's own hints (glyph programs, `cvar`) are applied at the requested
+  location (docs/api.md#variable-fonts).
+
 ## 1.2.0 — 2026-10-31
 
 API 4 (`/info` `"api": 4`); renders without the new fields are byte-identical to 1.1.0.

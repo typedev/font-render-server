@@ -112,7 +112,7 @@ already loaded was reused.
   weight and contrast (about 4–6 % more ink than Chromium grayscale, fewer gray levels).
   `cleartype` has no effect.
 
-WebKit was removed after 1.2.0 (`browser=webkit` answers `400`): no real browser on Windows renders
+WebKit was removed in 1.3.0 (`browser=webkit` answers `400`): no real browser on Windows renders
 like Playwright's port, and it draws every location of a variable font with the default outlines.
 
 Neither Chromium nor Firefox applies the font's `gasp` table (byte-identical output for any

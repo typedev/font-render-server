@@ -189,3 +189,9 @@ def test_render_variations_validation(c, fonts):
     assert r.status_code == 400 and r.json()["error"] == "bad_variations"
     r = _render(c, "alice", ids=[fid], variations=";;")
     assert r.status_code == 400
+
+
+@pytest.mark.parametrize("browser", ["webkit", "opera"])
+def test_render_unsupported_browser(c, fonts, browser):
+    r = _render(c, "alice", files=[("a.ttf", fonts[0])], browser=browser)
+    assert r.status_code == 400 and r.json()["error"] == "browser must be one of chromium, firefox"

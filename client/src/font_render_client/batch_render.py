@@ -29,7 +29,7 @@ load_env()
 
 DEFAULT_SERVER = "http://localhost:41800"
 DEFAULT_OUTPUT_DIR = "./renders"
-ALL_BROWSERS = ["chromium", "firefox", "webkit"]
+ALL_BROWSERS = ["chromium", "firefox"]
 CLEARTYPE_MODES = [("cleartype", True), ("grayscale", False)]
 SUFFIXES = ["_TT", "_T", "T_P"]
 
@@ -172,7 +172,7 @@ Examples:
         nargs="+",
         choices=ALL_BROWSERS,
         default=ALL_BROWSERS,
-        help="Browsers to render with (default: all three)",
+        help="Browsers to render with (default: both)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Show matched pairs, don't render")
 

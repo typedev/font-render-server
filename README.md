@@ -87,7 +87,7 @@ Render options of `font-render`:
 | `--scale` | `1.0` / `1.5` / `2.0` | Device scale factor (1.0 = 96 DPI) |
 | `--no-cleartype` | flag | Grayscale antialiasing instead of ClearType |
 | `--width` | pixels | Viewport width |
-| `--browser` | `chromium` / `firefox` / `webkit` | Browser engine (Firefox: grayscale only; see [docs/api.md](docs/api.md#browsers)) |
+| `--browser` | `chromium` / `firefox` | Browser engine (Firefox: grayscale only; see [docs/api.md](docs/api.md#browsers)) |
 | `--colors` | `#hex,#hex,...` | Color per font |
 | `--bg` | `#hex` | Page background (default white; on a dark one the text defaults to white) |
 | `--invert` | flag | White text on black (reverse video) |

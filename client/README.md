@@ -25,7 +25,7 @@ disk.
 | `font-render-batch DIR_A DIR_B` | Render font pairs across browsers |
 | `font-render-clients list\|add\|rotate\|disable\|enable\|remove\|settings` | Manage client tokens and access settings (admin token) |
 | `font-render --update` / `--rollback` | Update the server to the newest release / go back (admin token) |
-| `font-render --install-browser chromium\|firefox\|webkit` | Install a browser engine on the server (admin token) |
+| `font-render --install-browser chromium\|firefox` | Install a browser engine on the server (admin token) |
 | `font-render --deploy [REF]` / `--deploy --local` / `--release` | Developer mode only (dev token) |
 
 ### Variable fonts

@@ -282,7 +282,7 @@ async def render(
     width: int = Form(1920, description="Viewport width in pixels"),
     colors: str = Form("", description="Comma-separated colors per font (default: black; white on a dark background)"),
     background: str = Form("", description="Page background, #rgb or #rrggbb (default: white)"),
-    browser: str = Form("chromium", description="Browser engine: chromium, firefox, or webkit"),
+    browser: str = Form("chromium", description="Browser engine: chromium or firefox"),
     layout: str = Form("full", description="Layout: 'full' (header+labels) or 'plain' (text only)"),
     zoom: int = Form(1, description="Post-render nearest-neighbor upscale factor (1=no zoom)"),
     delay_font: int = Form(0, description="Delay (ms) after the fonts are loaded"),

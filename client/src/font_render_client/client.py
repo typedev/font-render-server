@@ -502,7 +502,7 @@ Examples:
     # Server management
     parser.add_argument("--info", action="store_true", help="Show full server info and exit")
     parser.add_argument("--install-browser", metavar="NAME",
-                        help="Install a browser on the server (chromium, firefox, webkit)")
+                        help="Install a browser on the server (chromium, firefox)")
     parser.add_argument("--update", action="store_true",
                         help="Update the server: newest release (installed) or git pull (checkout); restarts it")
     parser.add_argument("--rollback", action="store_true", help="Rollback server to previous version")
@@ -525,7 +525,7 @@ Examples:
     parser.add_argument("--no-cleartype", dest="cleartype", action="store_false",
                         help="Disable ClearType (use grayscale AA)")
     parser.add_argument("--width", type=int, default=1920, help="Viewport width (default: 1920)")
-    parser.add_argument("--browser", choices=["chromium", "firefox", "webkit"],
+    parser.add_argument("--browser", choices=["chromium", "firefox"],
                         default="chromium", help="Browser engine (default: chromium)")
 
     # Colors

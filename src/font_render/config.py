@@ -89,7 +89,7 @@ if not log.handlers:
     log.setLevel(logging.INFO)
     log.propagate = False
 
-SUPPORTED_BROWSERS = ("chromium", "firefox", "webkit")
+SUPPORTED_BROWSERS = ("chromium", "firefox")
 MAX_FONTS = 20
 MAX_FONT_SIZE = 10 * 1024 * 1024  # 10 MB
 MAX_PPEM_VALUES = 100

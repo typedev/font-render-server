@@ -219,7 +219,7 @@ def _verify_syntax() -> tuple[bool, str]:
 @router.post("/browsers/install")
 async def install_browser(
     request: Request,
-    browser: str = Form(..., description="Browser to install: chromium, firefox, or webkit"),
+    browser: str = Form(..., description="Browser to install: chromium or firefox"),
     token: str = Form(""),
 ):
     """Install a Playwright browser on the server."""

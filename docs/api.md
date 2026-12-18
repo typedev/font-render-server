@@ -39,7 +39,7 @@ order (ids first, then files). 1–20 fonts per request, up to 10 MB each.
 | `width` | `1920` | Initial viewport width; the screenshot is fitted to the content |
 | `colors` | all `#000000` | Comma-separated color per font (same order as the fonts); all `#ffffff` on a dark `background` |
 | `background` | white | Page background, `#rgb` or `#rrggbb`. White on black (`#000000`) is reverse video: Skia/DirectWrite render light-on-dark text with their own gamma and contrast, so it is not an inverted black-on-white render. On a dark background the separators and labels are dimmed |
-| `browser` | `chromium` | `chromium`, `firefox` or `webkit` — see [Browsers](#browsers) |
+| `browser` | `chromium` | `chromium` or `firefox` — see [Browsers](#browsers) |
 | `layout` | `full` | `full` (header + PPEM labels) or `plain` (text only, minimal padding) |
 | `zoom` | `1` | Nearest-neighbor upscale 1–8, applied after rendering |
 | `line_height` | `0` | CSS line-height of rows; `0` = browser default. `2.0` keeps accents/descenders inside their row |
@@ -111,8 +111,9 @@ already loaded was reused.
   whatever the system setting or prefs (checked 2026-10-13). It still shows Firefox's own
   weight and contrast (about 4–6 % more ink than Chromium grayscale, fewer gray levels).
   `cleartype` has no effect.
-- `webkit` — Playwright's Windows WebKit port; no real browser on Windows renders like it.
-  Not useful for judging rendering.
+
+WebKit was removed after 1.2.0 (`browser=webkit` answers `400`): no real browser on Windows renders
+like Playwright's port, and it draws every location of a variable font with the default outlines.
 
 Neither Chromium nor Firefox applies the font's `gasp` table (byte-identical output for any
 gasp flags), so bi-level / "follow gasp" proofs are not available.

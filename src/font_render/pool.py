@@ -52,9 +52,7 @@ async def launch_browser(browser_name: str, cleartype: bool) -> Browser:
         if not cleartype:
             args.append("--disable-lcd-text")
         return await pw.chromium.launch(args=args)
-    if browser_name == "firefox":
-        return await pw.firefox.launch(firefox_user_prefs=firefox_prefs())
-    return await pw.webkit.launch()
+    return await pw.firefox.launch(firefox_user_prefs=firefox_prefs())
 
 
 def firefox_prefs() -> dict:

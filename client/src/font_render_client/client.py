@@ -29,6 +29,10 @@ Usage:
 
     # Reverse video: white text on black
     uv run font-render font.ttf --invert
+
+    # Variable fonts: one picture per named instance, the fonts as rows in it
+    uv run font-render a-vf.ttf b-vf.ttf --instances all
+    uv run font-render a-vf.ttf --instances "Condensed Bold;1-6;wdth=85,wght=350"
 """
 
 import argparse
@@ -46,6 +50,7 @@ except ImportError:
     sys.exit(1)
 
 
+from . import instances
 from ._env import load_env
 
 load_env()
@@ -81,24 +86,25 @@ def _error_text(resp) -> str:
     return msg
 
 
-def render_fonts(args) -> Path:
-    """Send fonts to the server and get a PNG screenshot."""
+_MIME = {".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2"}
+
+
+def _labels(fonts: list[str]) -> list[str]:
+    """Short labels: strip the common path prefix so files from different directories get
+    distinguishable names (e.g. v1/Regular.ttf)."""
+    abs_paths = [os.path.abspath(f) for f in fonts]
+    if len(abs_paths) == 1:
+        return [os.path.basename(abs_paths[0])]
+    common = os.path.commonpath([os.path.dirname(p) for p in abs_paths])
+    return [os.path.relpath(p, common) for p in abs_paths]
+
+
+def _post_render(args, labels: list[str], contents: list[bytes], variations: str = "") -> bytes:
+    """One /render request; the PNG, or exit with the server's error."""
     url = f"{args.server}/render"
-
-    # Compute short labels: strip common path prefix so files from
-    # different directories get distinguishable names (e.g. v1/Regular.ttf)
-    abs_paths = [os.path.abspath(f) for f in args.fonts]
-    if len(abs_paths) > 1:
-        common = os.path.commonpath([os.path.dirname(p) for p in abs_paths])
-        labels = [os.path.relpath(p, common) for p in abs_paths]
-    else:
-        labels = [os.path.basename(abs_paths[0])]
-
-    # Build multipart files list: all fonts under the "fonts" key
-    _mime = {".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2"}
     files = [
-        ("fonts", (label, open(f, "rb"), _mime.get(Path(f).suffix.lower(), "font/ttf")))
-        for label, f in zip(labels, args.fonts)
+        ("fonts", (label, data, _MIME.get(Path(f).suffix.lower(), "font/ttf")))
+        for label, data, f in zip(labels, contents, args.fonts)
     ]
     data = {
         "ppem": args.ppem,
@@ -112,36 +118,91 @@ def render_fonts(args) -> Path:
         "layout": "plain" if args.plain else "full",
         "zoom": args.zoom,
     }
-
-    n = len(args.fonts)
-    print(f"Sending {n} font{'s' if n != 1 else ''} to {url} (browser: {args.browser})...")
-    t0 = time.time()
-    resp = requests.post(url, files=files, data=data, headers=AUTH_HEADERS, timeout=300)
-    elapsed = time.time() - t0
-
+    if variations:
+        data["variations"] = variations
+    for attempt in range(4):
+        resp = requests.post(url, files=files, data=data, headers=AUTH_HEADERS, timeout=300)
+        if resp.status_code != 429 or attempt == 3:
+            break
+        time.sleep(min(30, int(resp.headers.get("Retry-After") or 5)))
     if resp.status_code != 200:
         print(f"Error {resp.status_code}: {resp.text}")
         sys.exit(1)
+    return resp.content
 
-    # Build output filename using short labels
-    os.makedirs(args.output_dir, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+def _output_stem(labels: list[str]) -> str:
     names = [str(Path(l).with_suffix("")).replace(os.sep, "_") for l in labels]
-
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     if len(names) == 1:
-        filename = f"{timestamp}_{names[0]}_{args.browser}.png"
-    elif len(names) == 2:
-        filename = f"{timestamp}_{names[0]}_vs_{names[1]}_{args.browser}.png"
-    else:
-        filename = f"{timestamp}_compare_{len(names)}_fonts_{args.browser}.png"
+        return f"{timestamp}_{names[0]}"
+    if len(names) == 2:
+        return f"{timestamp}_{names[0]}_vs_{names[1]}"
+    return f"{timestamp}_compare_{len(names)}_fonts"
 
+
+def _save(args, filename: str, png: bytes, t0: float) -> Path:
+    os.makedirs(args.output_dir, exist_ok=True)
     output_path = Path(args.output_dir) / filename
-
-    with open(output_path, "wb") as f:
-        f.write(resp.content)
-
-    print(f"Saved: {output_path} ({len(resp.content) / 1024:.1f} KB, {elapsed:.1f}s)")
+    output_path.write_bytes(png)
+    print(f"Saved: {output_path} ({len(png) / 1024:.1f} KB, {time.time() - t0:.1f}s)")
     return output_path
+
+
+def render_fonts(args) -> Path:
+    """Send fonts to the server and get a PNG screenshot."""
+    labels = _labels(args.fonts)
+    n = len(labels)
+    print(f"Sending {n} font{'s' if n != 1 else ''} to {args.server}/render (browser: {args.browser})...")
+    t0 = time.time()
+    png = _post_render(args, labels, [Path(f).read_bytes() for f in args.fonts])
+    return _save(args, f"{_output_stem(labels)}_{args.browser}.png", png, t0)
+
+
+def _instance_rows(args, labels: list[str], contents: list[bytes]):
+    """Instances of the fonts, matched; exits with a message if they cannot be compared."""
+    fonts = []
+    for label, data in zip(labels, contents):
+        try:
+            fonts.append(instances.read_instances(data))
+        except instances.InstanceError as e:
+            print(f"Error: {label}: {e}")
+            sys.exit(1)
+    try:
+        rows, warning = instances.match(labels, fonts)
+    except instances.InstanceError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+    if warning:
+        print(f"Warning: {warning}")
+    return rows
+
+
+def list_instances(args):
+    labels = _labels(args.fonts)
+    for n, row in enumerate(_instance_rows(args, labels, [Path(f).read_bytes() for f in args.fonts]), 1):
+        print(f"{n:3}  " + " | ".join(dict.fromkeys(inst.title for inst in row)))
+
+
+def render_instances(args) -> list[Path]:
+    """One picture per selected instance, the fonts as its rows."""
+    labels = _labels(args.fonts)
+    contents = [Path(f).read_bytes() for f in args.fonts]
+    try:
+        chosen = instances.select(_instance_rows(args, labels, contents), args.instances)
+    except instances.InstanceError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+    print(f"Rendering {len(chosen)} instance(s) of {len(labels)} font(s) on {args.server} "
+          f"(browser: {args.browser})...")
+    stem, paths = _output_stem(labels), []
+    for number, row in chosen:
+        t0 = time.time()
+        png = _post_render(args, [f"{label} [{inst.title}]" for label, inst in zip(labels, row)],
+                           contents, ";".join(inst.variations for inst in row))
+        num = f"{number:02}_" if number else ""
+        paths.append(_save(args, f"{stem}_{num}{row[0].slug}_{args.browser}.png", png, t0))
+    return paths
 
 
 def open_image(path: Path):
@@ -423,6 +484,7 @@ Examples:
   %(prog)s font_a.ttf font_b.ttf           # two-font comparison
   %(prog)s a.ttf b.ttf c.ttf d.ttf         # multiple fonts
   %(prog)s a.ttf b.ttf --ppem 9-20 --scale 1.5
+  %(prog)s a-vf.ttf b-vf.ttf --instances all   # variable fonts: a picture per instance
   %(prog)s --ping                          # check server status
         """,
     )
@@ -479,6 +541,14 @@ Examples:
                         help="Plain layout (text only, no header/labels)")
     parser.add_argument("--zoom", type=int, default=1,
                         help="Nearest-neighbor zoom factor (e.g. 4)")
+
+    # Variable fonts
+    parser.add_argument("--instances", metavar="SEL",
+                        help="Variable fonts: one PNG per instance, the fonts as rows. 'all', or a "
+                             "';'-separated list of numbers (3, 1-6), names (Condensed Bold) and "
+                             "locations (wdth=85,wght=350). The fonts must have the same number of instances")
+    parser.add_argument("--list-instances", action="store_true",
+                        help="Print the numbered instances of the variable font(s) and exit")
 
     # Output
     parser.add_argument("--output-dir", "-o", default=DEFAULT_OUTPUT_DIR,
@@ -537,9 +607,19 @@ Examples:
             print(f"File not found: {path}")
             sys.exit(1)
 
+    if args.list_instances:
+        list_instances(args)
+        return
+
     # Check server
     if not check_server(args.server):
         sys.exit(1)
+
+    if args.instances is not None:
+        paths = render_instances(args)
+        if args.open:
+            open_image(paths[0])
+        return
 
     # Render
     path = render_fonts(args)

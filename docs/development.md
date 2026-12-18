@@ -55,6 +55,7 @@ client/           font-render-client: its own package (dependency: requests), a 
                   workspace member the server package depends on, published to PyPI
   src/font_render_client/
     client.py       font-render (render, --info, --update/--rollback, --deploy/--release)
+    instances.py    --instances: fvar instances, matching, selection (fontTools, extra `vf`)
     login.py        font-render login | logout (config file)
     _env.py         settings: environment > ./.env > repository .env > config file (first wins)
     batch_render.py font-render-batch

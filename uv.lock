@@ -3,7 +3,8 @@ revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14'",
-    "python_full_version < '3.14'",
+    "python_full_version == '3.13.*'",
+    "python_full_version < '3.13'",
 ]
 
 [manifest]
@@ -340,8 +341,19 @@ dependencies = [
     { name = "requests" },
 ]
 
+[package.optional-dependencies]
+vf = [
+    { name = "brotli" },
+    { name = "fonttools" },
+]
+
 [package.metadata]
-requires-dist = [{ name = "requests" }]
+requires-dist = [
+    { name = "brotli", marker = "extra == 'vf'" },
+    { name = "fonttools", marker = "extra == 'vf'" },
+    { name = "requests" },
+]
+provides-extras = ["vf"]
 
 [[package]]
 name = "font-render-server"

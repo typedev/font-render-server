@@ -7,6 +7,9 @@ license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["requests"]
 
+[project.optional-dependencies]
+vf = ["fonttools", "brotli"]  # --instances: named instances of variable fonts
+
 [project.urls]
 Homepage = "https://github.com/typedev/font-render-server"
 

@@ -10,6 +10,7 @@ font-render login http://studio-pc:41800      # asks for your token (from the se
 font-render MyFont.ttf                       # waterfall 9-24 ppem -> ./renders/
 font-render A.ttf B.ttf --ppem 9-40          # compare fonts
 font-render MyFont.ttf --plain --zoom 4      # text only, 4x nearest-neighbour
+font-render A-vf.ttf B-vf.ttf --instances all  # variable fonts: a picture per named instance
 font-render --info                           # server and which client you are
 ```
 
@@ -26,6 +27,21 @@ disk.
 | `font-render --update` / `--rollback` | Update the server to the newest release / go back (admin token) |
 | `font-render --install-browser chromium\|firefox\|webkit` | Install a browser engine on the server (admin token) |
 | `font-render --deploy [REF]` / `--deploy --local` / `--release` | Developer mode only (dev token) |
+
+### Variable fonts
+
+`--instances SEL` renders one PNG per instance; several fonts are the rows of each picture, all at
+the same instance. `SEL` is `all` or a `;`-separated list of numbers (`3`, `1-6`), names
+(`Condensed Bold`) and locations (`wdth=85,wght=350`); `--list-instances` prints the numbered list.
+Every other option (`--ppem`, `--text`, `--scale`, `--zoom`, ...) works as for static fonts.
+
+- The server draws the instance from the variable font itself, so the font's own hints (glyph
+  programs, `cvar`) are applied at that location.
+- The fonts must have the same number of instances, otherwise nothing is rendered. Instances are
+  matched by axis values; if those differ, by position, with a warning and each font at its own
+  location (the header of every picture shows it).
+- Without `--instances` a variable font is rendered at its default location.
+- Needs fontTools: `uv tool install "font-render-client[vf]"`.
 
 Every command takes `--server URL` (`-s`) to talk to another server than the saved one.
 

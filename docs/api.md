@@ -85,6 +85,13 @@ way applications apply it.
 - **Several locations per request.** List the same sha several times in `font_ids`, one row
   per location. The font is embedded in the page once.
 
+- **Hinting.** The font's own hints run at the requested location: glyph programs on the
+  interpolated outline, CVT with `cvar` applied. Checked with a two-axis family (18 locations, upright and
+  italic, 9–32 ppem): 9–17 % of the pixels differ from the same font without hints, 0–1.1 % from a
+  fontTools static cut that keeps the hints (outline rounding).
+
+`font-render --instances` (client) renders one picture per named instance with this field.
+
 Checked on the maintainers' Windows 11 server: per-glyph advances at a fractional location match a fontTools instance
 (avar + HVAR) within 0.03 px in Chromium and exactly in `/glyphs` dwrite.
 

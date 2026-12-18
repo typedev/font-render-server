@@ -49,7 +49,8 @@ No linter or build step beyond `uv sync`.
   (reset-admin, audit log), `updates.py` (release updates, job, rollback), `devmode.py`
   (developer mode, /dev/*), `release_key.py` (TRUSTED_KEYS), `embedded.py` (embedded mode for a desktop app).
 - `client/` — `font-render-client` package (uv workspace member, only `requests`): `font-render`,
-  `-batch`, `-clients`, `login`; `deploy.py` packs dev deploys. Keep its version = the server's.
+  `-batch`, `-clients`, `login`; `deploy.py` packs dev deploys; `instances.py`: variable-font
+  instances for `--instances` (fontTools, extra `vf`). Keep its version = the server's.
 - `src/font_render_tools/` — `pixel-check` (needs the server package).
 - `tests/` — pytest; `deploy/windows/` — launcher.py + .cmd wrappers (installed layout),
   checkout service installer; `install.ps1`, `scripts/` (build_release, smoke_test, release_key),

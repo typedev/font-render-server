@@ -44,6 +44,7 @@ uv tool install font-render-client           # from PyPI (or: pipx install font-
 font-render login http://SERVER:41800          # asks for the token you got from the server's admin
 font-render font_a.ttf font_b.otf             # comparison waterfall -> ./renders/
 font-render font.ttf --plain --zoom 4         # text only, 4x nearest-neighbor
+font-render a-vf.ttf b-vf.ttf --instances all # variable fonts: a picture per named instance
 font-render --info                            # server info + which client you are
 ```
 
@@ -92,6 +93,8 @@ Render options of `font-render`:
 | `--invert` | flag | White text on black (reverse video) |
 | `--plain` | flag | Text only, no header or labels |
 | `--zoom` | 1–8 | Nearest-neighbor upscale after rendering |
+| `--instances` | `all`, `1-6;Condensed Bold;wdth=85,wght=350` | Variable fonts: one PNG per instance, the fonts as its rows ([client/README.md](client/README.md#variable-fonts)) |
+| `--list-instances` | flag | Print the numbered instances and exit |
 | `--open` | flag | Open the result in an image viewer |
 
 ## Documentation

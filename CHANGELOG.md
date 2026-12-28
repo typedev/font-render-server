@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 — 2026-12-28
+
+Renders are byte-identical to 1.3.0.
+
+- Large pictures no longer fail with a bare `500` when the screenshot or the page load takes
+  longer than 30 s (Playwright's own limit): the render's limit, `RENDER_TIMEOUT_S`, applies, and
+  a render that exceeds it gets `504 {"error":"timeout"}` and its browser is replaced.
+- `zoom` runs in a worker thread, one picture at a time: the server keeps answering other
+  requests while a large picture is enlarged.
+
 ## 1.3.0 — 2026-12-18
 
 Chromium and `/glyphs` renders are byte-identical to 1.2.0.

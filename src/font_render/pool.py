@@ -375,6 +375,8 @@ async def render_screenshot(
         )
     keep = False
     try:
+        # Playwright's own limit is 30 s per operation; the render's limit is TIMEOUT_S
+        context.set_default_timeout(config.TIMEOUT_S * 1000)
         if cached is not None:
             await page.set_viewport_size({"width": viewport_width, "height": 800})
             await page.evaluate(_SWAP_JS, [parts.style, parts.body])

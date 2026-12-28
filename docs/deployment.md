@@ -212,7 +212,7 @@ project root), or the service environment:
 | `RENDER_CONCURRENCY` | `4` | Renders in flight |
 | `RENDER_QUEUE_MAX` | `16` | Renders waiting; beyond → `429` |
 | `RENDER_CLIENT_MAX` | `4` | In flight + waiting per client; beyond → `429` |
-| `RENDER_TIMEOUT_S` | `60` | Per-render timeout → `504`, browser retired |
+| `RENDER_TIMEOUT_S` | `60` | Per-render timeout → `504`, browser retired; also the limit of each Playwright operation. Zoom is not included |
 | `RENDER_RECYCLE_AFTER` | `500` | Renders before a browser is replaced |
 | `RENDER_PAGE_CACHE` | `4` | Loaded pages kept per browser for reuse (`0` = off) |
 | `RENDER_PAGE_TTL_S` | `600` | Idle cached pages are closed after this |

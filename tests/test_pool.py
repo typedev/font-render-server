@@ -8,8 +8,11 @@ Chromium needed); the timeout path renders for real.
 """
 
 import asyncio
+import threading
 
 import pytest
+from playwright.async_api import BrowserContext
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from starlette.testclient import TestClient
 
 from font_render import app as appmod, config, pool
@@ -148,6 +151,52 @@ def test_timeout_returns_504_and_server_recovers(monkeypatch):
         assert r.status_code == 200
         assert r.headers["content-type"] == "image/png"
         assert "queue;dur=" in r.headers["server-timing"]
+
+
+def test_playwright_timeout_returns_504_and_retires_browser(monkeypatch):
+    slots = []
+
+    async def render(parts, scale, width, slot, **kw):
+        slots.append(slot)
+        raise PlaywrightTimeoutError("Page.screenshot: Timeout exceeded.")
+
+    monkeypatch.setattr(pool, "render_screenshot", render)
+    with TestClient(appmod.app) as c:
+        r = c.post("/render", files=[("fonts", ("a.ttf", _find_font()))], data={"ppem": "12"})
+    assert r.status_code == 504
+    assert r.json() == {"error": "timeout"}
+    assert slots[0].retiring
+
+
+def test_playwright_limit_follows_timeout_setting(monkeypatch):
+    """Playwright's default of 30 s must not cut a render short of TIMEOUT_S."""
+    seen = []
+    orig = BrowserContext.set_default_timeout
+    monkeypatch.setattr(BrowserContext, "set_default_timeout",
+                        lambda self, ms: (seen.append(ms), orig(self, ms))[1])
+    font = _find_font()
+    with TestClient(appmod.app) as c:
+        for limit in (60, 90):  # the second render reuses the page
+            monkeypatch.setattr(config, "TIMEOUT_S", limit)
+            r = c.post("/render", files=[("fonts", ("a.ttf", font))], data={"ppem": "12"})
+            assert r.status_code == 200
+    assert seen == [60000, 90000]
+
+
+def test_zoom_runs_off_the_event_loop(monkeypatch):
+    threads = []
+    orig = appmod._apply_zoom
+
+    def zoom(png, factor):
+        threads.append(threading.current_thread().name)
+        return orig(png, factor)
+
+    monkeypatch.setattr(appmod, "_apply_zoom", zoom)
+    with TestClient(appmod.app) as c:
+        r = c.post("/render", files=[("fonts", ("a.ttf", _find_font()))],
+                   data={"ppem": "12", "zoom": "2"})
+    assert r.status_code == 200
+    assert threads and threads[0].startswith("zoom")
 
 
 def test_info_reports_pool():

@@ -7,11 +7,13 @@ import io
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from PIL import Image
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from starlette.formparsers import MultiPartParser
 
 from . import __version__, admin, auth, config, devmode, glyphs, page, pool, sfnt, updates, web, winenv
@@ -76,6 +78,11 @@ if not config.EMBEDDED:  # the app that started an embedded server owns it: no a
     app.include_router(admin.router)
     app.include_router(web.router)
     app.include_router(devmode.router)
+
+
+# Zooming a large picture takes tens of seconds and gigabytes: off the event loop, so
+# other requests are served meanwhile, but one at a time, so the memory does not add up.
+_zoom_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="zoom")
 
 
 def _apply_zoom(png_bytes: bytes, zoom: int) -> bytes:
@@ -411,7 +418,7 @@ async def render(
                     ),
                     timeout=config.TIMEOUT_S,
                 )
-            except asyncio.TimeoutError:
+            except (asyncio.TimeoutError, PlaywrightTimeoutError):
                 slot.retiring = True  # a hung browser is not reused
                 return _timed(timing, JSONResponse(status_code=504, content={"error": "timeout"}))
             except pool.FontNotLoaded as e:
@@ -425,7 +432,8 @@ async def render(
 
     if zoom > 1:
         t = time.perf_counter()
-        screenshot = _apply_zoom(screenshot, zoom)
+        screenshot = await asyncio.get_running_loop().run_in_executor(
+            _zoom_executor, _apply_zoom, screenshot, zoom)
         timing["shot"] += time.perf_counter() - t
 
     if geometry:

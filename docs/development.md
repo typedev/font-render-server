@@ -101,7 +101,7 @@ Conventions:
    alone let fresh pages be shot with the fallback font). A face that fails is logged (position,
    status, error; never the name) and raises `FontNotLoaded` (422). Then it fits the viewport to the content,
    screenshots, and optionally collects geometry.
-5. Zoom (Pillow nearest-neighbor) and the response with `Server-Timing`.
+5. Zoom (Pillow nearest-neighbor, in a single worker thread) and the response with `Server-Timing`.
 
 ## Tests
 

@@ -53,7 +53,8 @@ Errors: `400` invalid parameters or an empty / too large font file,
 again), `429 {"error":"busy"}` with `Retry-After` when the
 queue or the per-client limit is full, `422 {"error":"font_not_loaded","fonts":[i…]}` when the
 browser rejects a font (0-based positions in the request; the page never falls back to another
-font), `504 {"error":"timeout"}`.
+font), `504 {"error":"timeout"}` when the render took longer than the server's limit
+(`RENDER_TIMEOUT_S`, 60 s by default): use fewer fonts or sizes, or a shorter text.
 
 ### Geometry mode
 
